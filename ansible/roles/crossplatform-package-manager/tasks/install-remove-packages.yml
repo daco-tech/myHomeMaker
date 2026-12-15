@@ -52,13 +52,12 @@
   when:
     - ansible_facts['system'] == "Darwin"
 
-- name: Install Slidev CLI globally (npm)
-  # No Homebrew formula exists for this CLI, so it stays on npm.
+- name: Install or update Slidev CLI globally (npm)
+  # Homebrew's npm prefix is owned by the installing user, including on Linux.
   community.general.npm:
     name: "@slidev/cli"
     global: true
-    state: present
-  become: "{{ ansible_facts['system'] == 'Linux' }}"
+    state: latest
 
 - name: Install Oh My OpenCode CLI globally (npm)
   # Only fetches/caches the CLI (`oh-my-opencode`/`omo`); no Homebrew formula

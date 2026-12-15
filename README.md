@@ -160,6 +160,22 @@ native package manager - see `install_debian_linux_packages` /
 `install_arch_linux_aur_packages` / `install_linux_packages` in
 **playbook.yml**.
 
+### Slidev presentations
+
+Setup and `update` install Node.js through Homebrew and install or update the
+global Slidev CLI with npm on macOS and Linux. Each presentation can require
+its own versions, themes, and add-ons; install those in the presentation
+directory using its package manager and lockfile. For example:
+
+```bash
+cd /path/to/NEBULA-Presentations
+npm ci
+npx slidev Nebula-2026-kickoff.md
+```
+
+`npx` uses the project's Slidev version when installed. Other presentation
+features, such as PDF export, may require additional project dependencies.
+
 ## Personal Configuration (One time Setup Option)
 - [x] Copy SSH Keys
 - [x] Configure Personal Git Settings

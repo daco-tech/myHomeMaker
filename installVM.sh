@@ -379,7 +379,7 @@ runBrewBundle(){
 runPlaybooks(){
     logmsg "INFO" "${NC} Running Playbooks..."
     cd myHomeMaker/ansible
-    ansible-playbook playbook.yml
+    ansible-playbook playbook.yml || return 1
     cd ..
 }
 
@@ -392,7 +392,7 @@ installReq
 installAnsible
 downloadRepo
 runBrewBundle || exit 1
-runPlaybooks
+runPlaybooks || exit 1
 
 
 exit 0
