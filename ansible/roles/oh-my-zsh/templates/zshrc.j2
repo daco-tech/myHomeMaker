@@ -187,6 +187,19 @@ if [ -x "$(command -v podman-compose)" ]; then
     alias docker-compose="podman-compose"
 fi
 
+# AI coding CLIs always run with `--yolo` appended at the END of the command
+# (auto-approve all tool calls / skip every permission prompt). These are
+# shell functions rather than aliases because an alias can only prepend text;
+# `command` bypasses the function itself so the real binary is called, and
+# `whence -p` searches PATH only, so re-sourcing this file never mistakes the
+# function for the binary.
+if whence -p copilot >/dev/null 2>&1; then
+    copilot() { command copilot "$@" --yolo; }
+fi
+if whence -p vibe >/dev/null 2>&1; then
+    vibe() { command vibe "$@" --yolo; }
+fi
+
 # PrintScreen to terminal - captures the clipboard image with pngpaste,
 # saves it to /tmp/snap.png, then puts that path on the clipboard so a
 # following Cmd+V/Ctrl+V in a terminal AI tool (Claude Code, Codex, Cursor)

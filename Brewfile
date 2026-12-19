@@ -64,6 +64,16 @@ brew "tfsec"
 
 # AI
 brew "opencode"
+# Mistral Vibe CLI - https://github.com/mistralai/mistral-vibe
+# homebrew-core formula with macOS + Linux bottles, so it installs on both
+# via `brew bundle`. The `vibe` command is wrapped in the generated .zshrc
+# to always append `--yolo` (auto-approve all tool calls).
+brew "mistral-vibe"
+
+# A2A (Agent2Agent) CLI - discover, message and manage A2A agents.
+# https://github.com/a2aproject/a2a-cli
+tap "a2aproject/a2a-cli", "https://github.com/a2aproject/a2a-cli"
+brew "a2aproject/a2a-cli/a2a"
 
 # ---- macOS-only apps, tools & fonts -----------------------------------------
 if OS.mac?
@@ -77,6 +87,10 @@ if OS.mac?
   # AI & local LLM inference: Ollama provides an easy model/runtime API,
   # llama.cpp supports GGUF models with Metal acceleration, and MLX-LM is
   # tuned for Apple Silicon and uses Apple's MLX framework.
+  # GitHub Copilot CLI (macOS cask; on Linux it is installed globally via npm
+  # by the crossplatform-package-manager Ansible role, since no Homebrew
+  # formula exists for it there). The `copilot` command is wrapped in the
+  # generated .zshrc to always append `--yolo` (skip all permission prompts).
   cask "copilot-cli"
   brew "ollama"
   brew "llama.cpp"

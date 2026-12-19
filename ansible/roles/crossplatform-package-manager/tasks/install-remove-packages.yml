@@ -69,3 +69,16 @@
     state: present
   become: "{{ ansible_facts['system'] == 'Linux' }}"
 
+- name: Install GitHub Copilot CLI globally (npm) on Linux
+  # macOS installs it via the `copilot-cli` cask in the repo-root Brewfile;
+  # no Homebrew formula/cask exists for Linux, so it stays on npm there.
+  # The `copilot` command is wrapped in the generated .zshrc to always
+  # append `--yolo` (skip all permission prompts).
+  community.general.npm:
+    name: "@github/copilot"
+    global: true
+    state: present
+  become: "{{ ansible_facts['system'] == 'Linux' }}"
+  when:
+    - ansible_facts['system'] == "Linux"
+
