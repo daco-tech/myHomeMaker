@@ -1,0 +1,23 @@
+---
+- name: Ensure Mistral Vibe config directory exists
+  ansible.builtin.file:
+    path: "{{ vibe_config_dir }}"
+    state: directory
+    mode: "0700"
+
+- name: Write Mistral Vibe user configuration
+  # Overwritten on every `update` (repo is the source of truth). Secrets are
+  # referenced via env vars and live in ~/.vibe/.env, not in this file.
+  ansible.builtin.template:
+    src: config.toml.j2
+    dest: "{{ vibe_config_dir }}/config.toml"
+    mode: "0600"
+
+- name: Write Mistral Vibe secrets (first install only)
+  # force: false keeps a user-edited file (with the real API keys) intact on
+  # every subsequent `update` run.
+  ansible.builtin.template:
+    src: env.j2
+    dest: "{{ vibe_config_dir }}/.env"
+    mode: "0600"
+    force: false

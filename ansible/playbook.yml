@@ -72,6 +72,7 @@
     - awscli
     - powerline-fonts
     - a2a
+    - mistral-vibe
     - crossplatform-package-manager
     - podman
     #- dep

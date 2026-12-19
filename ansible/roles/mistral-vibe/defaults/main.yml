@@ -1,0 +1,30 @@
+---
+# Mistral Vibe CLI configuration.
+#
+# The `vibe` binary itself is installed via the repo-root Brewfile (the
+# homebrew-core `mistral-vibe` formula, macOS + Linux). This role writes the
+# user-level configuration:
+#
+# - ~/.vibe/config.toml - overwritten on every `update` so this repo stays
+#   the single source of truth (local edits are lost; secrets do NOT live
+#   here, they are referenced via env vars).
+# - ~/.vibe/.env       - secrets, written on first install only (mode 0600,
+#   force: false), never overwritten by later `update` runs.
+#
+# The auto-learned [tools.bash] approval allowlist is intentionally NOT
+# managed here: it is machine-specific session history (and this repo is
+# public). Vibe re-learns approvals with use.
+
+vibe_config_dir: "{{ ansible_facts['user_dir'] }}/.vibe"
+
+# API key for the litellm-router MCP server declared in config.toml
+# (mcp_servers.auth.api_key_env). SECRET: written to ~/.vibe/.env on first
+# install only. Provide it via the LITELLM_ROUTER_API_KEY environment
+# variable, via `--extra-vars "vibe_litellm_router_api_key=..."`, or by
+# editing ~/.vibe/.env afterwards. Never commit the real key.
+vibe_litellm_router_api_key: "{{ lookup('env', 'LITELLM_ROUTER_API_KEY') or 'REPLACE_WITH_YOUR_LITELLM_ROUTER_API_KEY' }}"
+
+# API key for the hindsight_vibe MCP server (scoped to the "hindsight_vibe"
+# LiteLLM gateway server only). SECRET: same handling as above, via the
+# LITELLM_HINDSIGHT_API_KEY environment variable or --extra-vars.
+vibe_litellm_hindsight_api_key: "{{ lookup('env', 'LITELLM_HINDSIGHT_API_KEY') or 'REPLACE_WITH_YOUR_LITELLM_HINDSIGHT_API_KEY' }}"

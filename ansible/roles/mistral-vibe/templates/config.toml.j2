@@ -1,0 +1,45 @@
+# Mistral Vibe user configuration - managed by myHomeMaker
+# (ansible/roles/mistral-vibe, template config.toml.j2).
+# Overwritten on every `update`; local edits to this file are lost.
+# Secrets are NOT stored here - they are referenced via env vars whose values
+# live in ~/.vibe/.env (written once, mode 0600, never overwritten).
+#
+# The auto-learned [tools.bash] approval allowlist is intentionally not
+# managed by this repo (machine-specific session history); Vibe re-learns
+# approvals with use.
+
+# OTLP tracing to self-hosted Arize Phoenix (monitor.ai.danielcosta.pt).
+# Auth + project routing come from OTEL_EXPORTER_OTLP_* /
+# OTEL_RESOURCE_ATTRIBUTES env vars (can be set in ~/.vibe/.env, loaded at
+# startup).
+enable_otel = true
+otel_endpoint = "https://monitor.ai.danielcosta.pt"
+otel_redaction = "default"
+
+theme = "auto"
+include_commit_signature = false
+
+# LiteLLM router MCP server. Key comes from the LITELLM_ROUTER_API_KEY env
+# var (see ~/.vibe/.env).
+[[mcp_servers]]
+url = "https://router.ai.danielcosta.pt/mcp"
+name = "litellm-router"
+transport = "streamable-http"
+
+[mcp_servers.auth]
+api_key_env = "LITELLM_ROUTER_API_KEY"
+api_key_header = "Authorization"
+api_key_format = "Bearer {token}"
+type = "static"
+
+# Hindsight long-term memory, bank-bound: tools hit the "vibe-mac-daco" bank
+# via the LiteLLM gateway server "hindsight_vibe". Key is scoped to that
+# server only and comes from the LITELLM_HINDSIGHT_API_KEY env var.
+[[mcp_servers]]
+name = "hindsight_vibe"
+url = "https://router.ai.danielcosta.pt/mcp"
+transport = "streamable-http"
+api_key_env = "LITELLM_HINDSIGHT_API_KEY"
+api_key_header = "x-litellm-api-key"
+api_key_format = "{token}"
+headers = { "x-mcp-servers" = "hindsight_vibe" }

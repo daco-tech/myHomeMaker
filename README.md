@@ -176,6 +176,28 @@ a2a server --exec "$HOME/.config/a2a-cli/bin/a2a-litellm" --name "LiteLLM" --por
 a2a send -a http://127.0.0.1:8080 "Hello, what can you do?"
 ```
 
+[Mistral Vibe](https://github.com/mistralai/mistral-vibe) (`vibe`) is installed
+from the homebrew-core `mistral-vibe` formula (macOS + Linux), and the
+`mistral-vibe` Ansible role writes its user-level configuration:
+
+- `~/.vibe/config.toml` — OTel tracing to the self-hosted Arize Phoenix
+  (`monitor.ai.danielcosta.pt`), theme, commit-signature preference, and the
+  `litellm-router` / `hindsight_vibe` MCP servers. **Overwritten on every
+  `update`** so this repo stays the source of truth; secrets are referenced
+  via env vars, never stored in this file. The auto-learned bash approval
+  allowlist is intentionally not managed (machine-specific history; Vibe
+  re-learns it with use).
+- `~/.vibe/.env` — the `LITELLM_ROUTER_API_KEY` / `LITELLM_HINDSIGHT_API_KEY`
+  secrets (written once, mode `0600`, never overwritten by later `update`
+  runs).
+
+Set the API keys before first use, either via the `LITELLM_ROUTER_API_KEY` /
+`LITELLM_HINDSIGHT_API_KEY` environment variables, with
+`--extra-vars "vibe_litellm_router_api_key=... vibe_litellm_hindsight_api_key=..."`,
+or by editing `~/.vibe/.env` afterwards. The generated `.zshrc` also wraps
+the `vibe` command so `--yolo` (auto-approve all tool calls) is always
+appended.
+
 Anything with no Homebrew formula/cask (native GUI apps, system fonts,
 distro package-manager-only tools) is still installed via Ansible using the
 native package manager - see `install_debian_linux_packages` /
