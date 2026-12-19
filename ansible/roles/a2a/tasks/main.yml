@@ -1,0 +1,33 @@
+---
+- name: Ensure a2a-cli config directory exists
+  ansible.builtin.file:
+    path: "{{ a2a_config_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Ensure a2a-cli bin directory exists
+  ansible.builtin.file:
+    path: "{{ a2a_config_dir }}/bin"
+    state: directory
+    mode: "0755"
+
+- name: Write a2a CLI user-level config
+  ansible.builtin.template:
+    src: config.yaml.j2
+    dest: "{{ a2a_config_dir }}/config.yaml"
+    mode: "0644"
+
+- name: Write LiteLLM connection settings (first install only)
+  ansible.builtin.template:
+    src: litellm.env.j2
+    dest: "{{ a2a_config_dir }}/litellm.env"
+    mode: "0600"
+    # force: false keeps a user-edited file (with the real API key) intact on
+    # every subsequent `update` run.
+    force: false
+
+- name: Install the a2a-litellm helper script
+  ansible.builtin.template:
+    src: a2a-litellm.j2
+    dest: "{{ a2a_config_dir }}/bin/a2a-litellm"
+    mode: "0755"

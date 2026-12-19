@@ -1,0 +1,24 @@
+# ~/.config/a2a-cli/config.yaml
+# User-level configuration for the a2a CLI (https://github.com/a2aproject/a2a-cli).
+#
+# These defaults apply to every invocation; explicit flags and A2ACLI_* env vars
+# take precedence. Inspect the effective settings with:  a2a config show
+#
+# LiteLLM is wired through the two files installed alongside this one:
+#   ~/.config/a2a-cli/litellm.env        LiteLLM base URL / API key / model
+#   ~/.config/a2a-cli/bin/a2a-litellm    stdin -> LiteLLM chat/completions -> stdout
+#
+# Serve your LiteLLM models as an A2A agent, then talk to it:
+#   a2a server --exec "$HOME/.config/a2a-cli/bin/a2a-litellm" --name "LiteLLM" --port 8080
+#   a2a send -a http://127.0.0.1:8080 "Hello"
+
+# Preferred transports when negotiating with an agent (highest priority first).
+transport:
+  - rest
+  - jsonrpc
+
+# Request timeout.
+timeout: 30s
+
+# Default output format: text | json | jsonl.
+output: text

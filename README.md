@@ -154,6 +154,28 @@ installed: it turned clipboard screenshots into file paths.)
 The generated `.zshrc` also defines a `clipimg` helper that saves the clipboard
 image with `pngpaste` and stages its file path on the clipboard.
 
+The [A2A CLI](https://github.com/a2aproject/a2a-cli) (`a2a`) is installed from
+the `a2aproject/a2a-cli` tap, and an Ansible role writes its user-level config
+plus a small bridge that exposes the LiteLLM gateway (the same one opencode
+uses) as an A2A agent:
+
+- `~/.config/a2a-cli/config.yaml` — the `a2a` CLI defaults.
+- `~/.config/a2a-cli/litellm.env` — LiteLLM `LITELLM_BASE_URL` /
+  `LITELLM_API_KEY` / `LITELLM_MODEL` (written once, mode `0600`, never
+  overwritten by later `update` runs).
+- `~/.config/a2a-cli/bin/a2a-litellm` — stdin → LiteLLM
+  `chat/completions` → stdout, for use with `a2a server --exec`.
+
+Set your LiteLLM API key (default `a2a_litellm_model: smart`) before first use,
+either with `--extra-vars "a2a_litellm_api_key=sk-..."` or by editing
+`~/.config/a2a-cli/litellm.env`. Then serve your LiteLLM models as an A2A agent
+and message them:
+
+```bash
+a2a server --exec "$HOME/.config/a2a-cli/bin/a2a-litellm" --name "LiteLLM" --port 8080
+a2a send -a http://127.0.0.1:8080 "Hello, what can you do?"
+```
+
 Anything with no Homebrew formula/cask (native GUI apps, system fonts,
 distro package-manager-only tools) is still installed via Ansible using the
 native package manager - see `install_debian_linux_packages` /

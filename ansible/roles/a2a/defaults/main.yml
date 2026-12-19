@@ -1,0 +1,21 @@
+---
+# a2a CLI (a2aproject/a2a-cli) + LiteLLM integration.
+#
+# The `a2a` binary itself is installed via the repo-root Brewfile (the
+# `a2aproject/a2a-cli` tap). This role writes the CLI's user-level config, the
+# LiteLLM connection settings, and a small helper script that exposes a LiteLLM
+# (OpenAI-compatible) model as an A2A agent via `a2a server --exec`.
+
+a2a_config_dir: "{{ ansible_facts['user_dir'] }}/.config/a2a-cli"
+
+# LiteLLM gateway (OpenAI-compatible) that backs the a2a agent helper. These
+# match the LiteLLM service configured for opencode.
+a2a_litellm_base_url: "https://router.ai.danielcosta.pt/v1"
+a2a_litellm_model: "smart"
+
+# API key for the LiteLLM gateway. This is a SECRET: it is written to
+# ~/.config/a2a-cli/litellm.env (mode 0600) on first install only, and later
+# `update` runs never overwrite that file. Provide it via the LITELLM_API_KEY
+# environment variable, via `--extra-vars "a2a_litellm_api_key=sk-..."`, or by
+# editing ~/.config/a2a-cli/litellm.env afterwards. Never commit the real key.
+a2a_litellm_api_key: "{{ lookup('env', 'LITELLM_API_KEY') or 'REPLACE_WITH_YOUR_LITELLM_API_KEY' }}"

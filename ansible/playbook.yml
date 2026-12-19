@@ -71,6 +71,7 @@
     #- terraform
     - awscli
     - powerline-fonts
+    - a2a
     - crossplatform-package-manager
     - podman
     #- dep

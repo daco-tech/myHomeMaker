@@ -423,6 +423,7 @@ runBrewBundle(){
     if brew help trust >/dev/null 2>&1;
     then
         brew trust --formula hashicorp/tap/vault || return 1
+        brew trust --formula a2aproject/a2a-cli/a2a || return 1
         if [ "$(uname -s)" = "Darwin" ];
         then
             brew trust --formula incoai/tap/splash || return 1

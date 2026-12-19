@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+#
+# a2a-litellm — expose a LiteLLM (OpenAI-compatible) model as an A2A agent.
+#
+# Reads the incoming A2A message from stdin and writes the assistant reply to
+# stdout, so it can back an a2a server's --exec mode:
+#
+#   a2a server --exec "$HOME/.config/a2a-cli/bin/a2a-litellm" --name "LiteLLM" --port 8080
+#   a2a send -a http://127.0.0.1:8080 "Hello"
+#
+# Connection settings are read from ~/.config/a2a-cli/litellm.env and can be
+# overridden with the LITELLM_BASE_URL / LITELLM_API_KEY / LITELLM_MODEL
+# environment variables.
+
+set -euo pipefail
+
+for cmd in curl jq; do
+    command -v "$cmd" >/dev/null 2>&1 || {
+        echo "a2a-litellm: required command '$cmd' not found" >&2
+        exit 1
+    }
+done
+
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/a2a-cli"
+ENV_FILE="$CONFIG_DIR/litellm.env"
+
+if [[ -f "$ENV_FILE" ]]; then
+    set -a
+    # shellcheck disable=SC1090,SC1091
+    source "$ENV_FILE"
+    set +a
+fi
+
+: "${LITELLM_BASE_URL:?LITELLM_BASE_URL is not set (edit $ENV_FILE)}"
+: "${LITELLM_API_KEY:?LITELLM_API_KEY is not set (edit $ENV_FILE)}"
+: "${LITELLM_MODEL:=smart}"
+
+if [[ "$LITELLM_API_KEY" == "REPLACE_WITH_YOUR_LITELLM_API_KEY" ]]; then
+    echo "a2a-litellm: set your LiteLLM API key in $ENV_FILE first." >&2
+    exit 1
+fi
+
+# Read the incoming A2A message (the first text part) from stdin.
+message="$(cat)"
+
+# Build a compact JSON request body; jq guarantees correct string encoding.
+body="$(jq -nc \
+    --arg model "$LITELLM_MODEL" \
+    --arg msg "$message" \
+    '{model: $model, messages: [{role: "user", content: $msg}]}')"
+
+reply="$(curl -fsS "${LITELLM_BASE_URL%/}/chat/completions" \
+    -H "Authorization: Bearer $LITELLM_API_KEY" \
+    -H "Content-Type: application/json" \
+    -d "$body")"
+
+printf '%s\n' "$(jq -r '.choices[0].message.content // empty' <<< "$reply")"
